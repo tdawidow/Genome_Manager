@@ -1,24 +1,28 @@
 # Genome_Manager
 
-## Wersja 0.2 · etap 4
+## Wersja 0.3 · etap 5
 
-Polska aplikacja okienkowa dla Windows i Linux. Wersja 0.2 dodaje lokalny katalog snapshotów metadanych, kontrolę paginacji, rozpoznawanie scalonych TaxID i powiązania rekordów w grupy. Przycisk **Wczytaj syntetyczny snapshot** używa wyłącznie fikcyjnych danych demonstracyjnych. Nie wykonuje połączeń z NCBI ani innymi źródłami.
+Polska aplikacja okienkowa dla Windows i Linux do prowadzenia lokalnej kolekcji genomów. Wersja 0.3 dodaje import plików FASTA, FASTA.GZ i archiwów ZIP z plikami FASTA. Waliduje sekwencje, sprawdza sumy SHA-256 i zapisuje oryginalne pliki w magazynie pod ścieżką wyliczoną z ich zawartości. Powtórny import identycznego pliku jest rozpoznawany.
 
-Zadanie testowe trwa około 10 sekund i zapisuje postęp w SQLite. **Zatrzymaj** oraz zamknięcie okna kończą zadanie po bieżącej transakcji. Stara kolekcja utworzona przez wersję 0.1 jest rozszerzana przy pierwszym otwarciu, z zachowaniem wcześniejszych wpisów zadań.
+Import ZIP nie rozpakowuje elementów według ścieżek z archiwum. Nazwy bezpiecznych elementów są zachowane jako informacja o źródle. Błędne pliki lub elementy są zgłaszane, a poprawne elementy z tego samego archiwum mogą zostać zaimportowane. Limity zabezpieczające wynoszą 20 GiB na plik FASTA, 100 GiB na archiwum i 100 GiB po rozpakowaniu FASTA.GZ. Pojedynczy FASTA może zawierać najwyżej 2 miliony rekordów. Aplikacja odrzuca m.in. nieprawidłowe ścieżki ZIP, powtórzone identyfikatory sekwencji, niepoprawne znaki i błędny CRC GZIP.
+
+Zapis używa pliku tymczasowego oraz trwałego zamiaru publikacji. Po awarii aplikacja przy następnym otwarciu kolekcji dokańcza przerwany zapis albo wskazuje, że potrzebna jest naprawa. Aktualizacja schematu kolekcji z wersji 0.2 do 0.3 zachowuje wcześniejsze snapshoty i zadania.
+
+Przyciski **Wczytaj syntetyczny snapshot** i **Uruchom zadanie testowe** pozostają narzędziami demonstracyjnymi z wcześniejszego etapu. Snapshot używa fikcyjnych danych i nie łączy się z NCBI ani innymi źródłami.
 
 ### Uruchomienie w Windows 11
 
-Użyj 64-bitowego Pythona 3.12. Dostępne instalacje sprawdzisz przez `py -0p`. Jeśli brakuje wersji 3.12, zainstaluj ją poleceniem `winget install -e --id Python.Python.3.12` i otwórz nowy PowerShell. W katalogu zawierającym `pyproject.toml` wykonaj:
+Użyj 64-bitowego Pythona 3.12. Dostępne instalacje sprawdzisz przez `py -0p`. Jeśli brakuje wersji 3.12, zainstaluj ją poleceniem `winget install -e --id Python.Python.3.12` i otwórz nowy PowerShell. Rozpakuj projekt, przejdź do katalogu zawierającego `pyproject.toml` i wykonaj:
 
 ```powershell
 py -3.12 -m venv .venv312
-.\.venv312\Scripts\python.exe -m pip install .
+.\.venv312\Scripts\python.exe -m pip install --upgrade .
 .\.venv312\Scripts\python.exe -m genome_manager.ui
 ```
 
-Na Lubuntu utwórz środowisko poleceniem `python3 -m venv .venv`, następnie użyj `.venv/bin/python -m pip install .` i `.venv/bin/python -m genome_manager.ui`. Wymagany jest Python w wersji od 3.10 do 3.13.
+Na Lubuntu utwórz środowisko poleceniem `python3 -m venv .venv`, następnie użyj `.venv/bin/python -m pip install --upgrade .` i `.venv/bin/python -m genome_manager.ui`. Wymagany jest Python od 3.10 do 3.13.
 
-Wybierz folder kolekcji, np. `I:\Genome_Manager_Test\Kolekcja_01`. Wersja 0.2 może otworzyć kolekcję utworzoną już podczas testów 0.1. **Wczytaj syntetyczny snapshot** zapisuje dwa fikcyjne rekordy w dwóch stronach i łączy je w jedną grupę. Jeden rekord zawiera stary TaxID, który fixture mapuje przez dwa wpisy `merged` na aktualny TaxID. Ponowny import tego samego fixture rozpoznaje istniejący snapshot i nie dodaje duplikatów.
+Po uruchomieniu wybierz folder kolekcji, np. `I:\Genome_Manager_Test\Kolekcja_01`. Wybierz **Importuj FASTA / ZIP** i wskaż pliki. Program zapisze poprawne pliki w podfolderach `genomes`, a ich sumy i metadane importu w `catalog.sqlite`. Oryginalne pliki wybrane do importu nie są modyfikowane.
 
 ### Testy deweloperskie
 
@@ -28,4 +32,4 @@ W repozytorium, po zainstalowaniu zależności, uruchom:
 .\.venv312\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Testy używają wyłącznie fikcyjnych danych. Obejmują scalone, usunięte i nieznane TaxID, pełną i powtórzoną stronę, niezgodny kursor, brakującą stronę, sprzeczne metadane, idempotentny ponowny import oraz kontrolę członków grup w obrębie snapshotu.
+Testy używają fikcyjnych danych i lokalnych plików tymczasowych. Obejmują migrację schematu, snapshoty, walidację FASTA/GZIP/ZIP, wykrywanie powtórnego importu oraz odzyskiwanie zapisu przerwanego przed i po przeniesieniu pliku do magazynu.

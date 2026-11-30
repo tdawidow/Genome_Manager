@@ -8,7 +8,7 @@ from filelock import FileLock, Timeout
 
 
 def ensure_schema(conn):
-    """Add the v0.2 snapshot tables to existing v0.1 collections."""
+    """Create missing tables and advance the collection schema when needed."""
     conn.execute("PRAGMA foreign_keys=ON")
     conn.execute("PRAGMA journal_mode=DELETE")
     conn.execute("PRAGMA synchronous=FULL")
@@ -17,9 +17,9 @@ def ensure_schema(conn):
         current_version = version_row[0] if version_row else None
     except sqlite3.OperationalError:
         current_version = None
-    if current_version is not None and current_version > 2:
+    if current_version is not None and current_version > 3:
         raise ValueError(f"Baza kolekcji ma nowszą wersję schematu ({current_version}).")
-    if current_version == 2:
+    if current_version == 3:
         return
     conn.executescript("""
         CREATE TABLE IF NOT EXISTS schema_version (
@@ -106,12 +106,53 @@ def ensure_schema(conn):
             detail TEXT NOT NULL,
             FOREIGN KEY(snapshot_id) REFERENCES snapshot(id)
         );
+        CREATE TABLE IF NOT EXISTS object (
+            sha256 TEXT PRIMARY KEY,
+            size_bytes INTEGER NOT NULL,
+            relative_path TEXT NOT NULL UNIQUE,
+            file_format TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS object_source (
+            id INTEGER PRIMARY KEY,
+            object_sha256 TEXT NOT NULL,
+            source_sha256 TEXT NOT NULL,
+            source_name TEXT NOT NULL,
+            member_name TEXT NOT NULL,
+            imported_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(object_sha256, source_sha256, source_name, member_name),
+            FOREIGN KEY(object_sha256) REFERENCES object(sha256)
+        );
+        CREATE TABLE IF NOT EXISTS object_validation (
+            object_sha256 TEXT NOT NULL,
+            validator_version TEXT NOT NULL,
+            status TEXT NOT NULL CHECK(status IN ('VALID','INVALID')),
+            details_json TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(object_sha256, validator_version),
+            FOREIGN KEY(object_sha256) REFERENCES object(sha256)
+        );
+        CREATE TABLE IF NOT EXISTS publish_intent (
+            id TEXT PRIMARY KEY,
+            object_sha256 TEXT NOT NULL,
+            staging_path TEXT NOT NULL,
+            target_path TEXT NOT NULL,
+            size_bytes INTEGER NOT NULL,
+            file_format TEXT NOT NULL,
+            source_sha256 TEXT NOT NULL,
+            source_name TEXT NOT NULL,
+            member_name TEXT NOT NULL,
+            details_json TEXT NOT NULL,
+            state TEXT NOT NULL CHECK(state IN ('PENDING','COMPLETED','RECOVERY_REQUIRED')),
+            error TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
         CREATE INDEX IF NOT EXISTS observation_taxid_idx
             ON observation(taxid_resolved);
         CREATE INDEX IF NOT EXISTS snapshot_state_idx ON snapshot(state);
     """)
     conn.execute("DELETE FROM schema_version")
-    conn.execute("INSERT INTO schema_version(version) VALUES (2)")
+    conn.execute("INSERT INTO schema_version(version) VALUES (3)")
     conn.commit()
 
 
@@ -155,6 +196,9 @@ def collection(folder):
             ensure_schema(conn)
             if conn.execute("SELECT uuid FROM collection").fetchall() != [(identifier,)]:
                 raise ValueError("Identyfikator bazy i kolekcji jest różny.")
+            from .object_store import recover_pending_publications
+
+            recover_pending_publications(conn, root, identifier)
             conn.execute("UPDATE job SET state='INTERRUPTED' WHERE state='RUNNING'")
             conn.commit()
             yield conn
