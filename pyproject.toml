@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "genome-manager"
 version = "0.1.0"
-requires-python = ">=3.10"
+requires-python = ">=3.10,<3.14"
 dependencies = ["PySide6-Essentials==6.8.3", "filelock==3.16.1"]
 
 [project.gui-scripts]
