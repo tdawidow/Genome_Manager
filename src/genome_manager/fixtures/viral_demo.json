@@ -1,0 +1,64 @@
+{
+  "source": "synthetic-viral-metadata-demo",
+  "source_version": "fixture-0.2",
+  "taxonomy": {
+    "version": "taxonomy-fixture-2026-11",
+    "current_ids": ["1001", "1002"],
+    "merged": {
+      "9001": "9002",
+      "9002": "1001"
+    },
+    "deleted_ids": ["8001"]
+  },
+  "pages": [
+    {
+      "cursor": null,
+      "next_cursor": "demo-page-2",
+      "records": [
+        {
+          "namespace": "nuccore",
+          "accession": "SYNTHETIC_VIRUS_0001",
+          "version": 1,
+          "taxid": "9001",
+          "metadata": {
+            "definition": "Fictional segmented virus, segment 1",
+            "length": 12000,
+            "completeness": "complete"
+          }
+        }
+      ],
+      "groups": []
+    },
+    {
+      "cursor": "demo-page-2",
+      "next_cursor": null,
+      "records": [
+        {
+          "namespace": "nuccore",
+          "accession": "SYNTHETIC_VIRUS_0002",
+          "version": 1,
+          "taxid": "1002",
+          "metadata": {
+            "definition": "Fictional segmented virus, segment 2",
+            "length": 8400,
+            "completeness": "complete"
+          }
+        }
+      ],
+      "groups": [
+        {
+          "group_id": "SYNTHETIC_GROUP_A",
+          "declared_state": "complete",
+          "expected_members": [
+            {"namespace": "nuccore", "accession": "SYNTHETIC_VIRUS_0001", "version": 1},
+            {"namespace": "nuccore", "accession": "SYNTHETIC_VIRUS_0002", "version": 1}
+          ],
+          "members": [
+            {"namespace": "nuccore", "accession": "SYNTHETIC_VIRUS_0001", "version": 1, "segment_label": "segment 1"},
+            {"namespace": "nuccore", "accession": "SYNTHETIC_VIRUS_0002", "version": 1, "segment_label": "segment 2"}
+          ]
+        }
+      ]
+    }
+  ]
+}
