@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QApplication, QFileDialog, QLabel, QProgressBar,
 
 from .storage import collection
 from .snapshots import import_snapshot
+from .object_store import import_local_files
 
 
 class Job(QThread):
@@ -70,10 +71,45 @@ class SnapshotJob(QThread):
             self.status.emit(f"Błąd snapshotu: {exc}")
 
 
+class FastaImportJob(QThread):
+    progress = Signal(int)
+    status = Signal(str)
+
+    def __init__(self, path, selected_paths):
+        super().__init__()
+        self.path = path
+        self.selected_paths = [Path(item) for item in selected_paths]
+        self.stop = threading.Event()
+
+    def run(self):
+        try:
+            with collection(self.path) as conn:
+                result = import_local_files(
+                    conn,
+                    self.path,
+                    self.selected_paths,
+                    stop_event=self.stop,
+                    progress=self._report_progress,
+                )
+            prefix = "Import zatrzymany" if result.cancelled else "Import zakończony"
+            message = (
+                f"{prefix}: dodano {result.added_count}, "
+                f"już obecne {result.existing_count}, błędy {len(result.errors)}."
+            )
+            if result.errors:
+                message += f" {result.errors[0]}"
+            self.status.emit(message)
+        except Exception as exc:
+            self.status.emit(f"Błąd importu: {exc}")
+
+    def _report_progress(self, percent):
+        self.progress.emit(percent)
+
+
 class Window(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Genome Manager 0.2")
+        self.setWindowTitle("Genome Manager 0.3")
         self.path = None
         self.job = None
         self.closing = False
@@ -82,19 +118,23 @@ class Window(QWidget):
         self.location = QLabel("Wybierz pusty folder lub kolekcję Genome Manager.")
         self.start = QPushButton("Uruchom zadanie testowe")
         self.snapshot = QPushButton("Wczytaj syntetyczny snapshot")
+        self.import_button = QPushButton("Importuj FASTA / ZIP")
         self.cancel = QPushButton("Zatrzymaj")
         self.bar = QProgressBar()
         self.status = QLabel("Gotowy")
         self.status.setWordWrap(True)
         for widget in (self.folder, self.location, self.start, self.snapshot,
+                       self.import_button,
                        self.bar, self.cancel, self.status):
             layout.addWidget(widget)
         self.start.setEnabled(False)
         self.snapshot.setEnabled(False)
+        self.import_button.setEnabled(False)
         self.cancel.setEnabled(False)
         self.folder.clicked.connect(self.choose)
         self.start.clicked.connect(self.launch)
         self.snapshot.clicked.connect(self.launch_snapshot)
+        self.import_button.clicked.connect(self.choose_import_files)
         self.cancel.clicked.connect(self.stop)
 
     def choose(self):
@@ -104,6 +144,7 @@ class Window(QWidget):
             self.location.setText(folder)
             self.start.setEnabled(True)
             self.snapshot.setEnabled(True)
+            self.import_button.setEnabled(True)
 
     def launch(self):
         self._start_job(Job(self.path))
@@ -111,11 +152,25 @@ class Window(QWidget):
     def launch_snapshot(self):
         self._start_job(SnapshotJob(self.path))
 
+    def choose_import_files(self):
+        paths, _ = QFileDialog.getOpenFileNames(
+            self,
+            "Wybierz pliki FASTA lub archiwa ZIP",
+            "",
+            "FASTA i ZIP (*.fasta *.fna *.fa *.fas *.fasta.gz *.fna.gz *.fa.gz *.fas.gz *.zip);;Wszystkie pliki (*)",
+        )
+        if paths:
+            self.launch_import(paths)
+
+    def launch_import(self, paths):
+        self._start_job(FastaImportJob(self.path, paths))
+
     def _start_job(self, job):
         self.job = job
         self.bar.setValue(0)
         self.start.setEnabled(False)
         self.snapshot.setEnabled(False)
+        self.import_button.setEnabled(False)
         self.folder.setEnabled(False)
         self.cancel.setEnabled(True)
         self.job.status.connect(self.status.setText)
@@ -134,6 +189,7 @@ class Window(QWidget):
         self.job = None
         self.start.setEnabled(True)
         self.snapshot.setEnabled(True)
+        self.import_button.setEnabled(True)
         self.folder.setEnabled(True)
         self.cancel.setEnabled(False)
         if self.closing:

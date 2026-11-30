@@ -80,9 +80,13 @@ class SnapshotTests(unittest.TestCase):
                 conn.execute("INSERT INTO job(state, progress) VALUES ('COMPLETED', 100)")
                 conn.commit()
             with collection(root) as conn:
-                self.assertEqual(conn.execute("SELECT version FROM schema_version").fetchone(), (2,))
+                self.assertEqual(conn.execute("SELECT version FROM schema_version").fetchone(), (3,))
                 self.assertEqual(conn.execute("SELECT state, progress FROM job").fetchone(), ("COMPLETED", 100))
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM snapshot").fetchone(), (0,))
+                self.assertEqual(
+                    conn.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='object'").fetchone(),
+                    (1,),
+                )
 
     def test_ui_button_imports_fixture_and_reuses_it(self):
         with tempfile.TemporaryDirectory() as tmp:
