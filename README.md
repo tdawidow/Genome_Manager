@@ -16,14 +16,14 @@ Użyj 64-bitowego Pythona 3.12. W katalogu projektu zawierającym `pyproject.tom
 
 ```powershell
 py -3.12 -m venv .venv312
-.\\.venv312\\Scripts\\python.exe -m pip install --upgrade .
-.\\.venv312\\Scripts\\python.exe -m genome_manager.shell
+.\.venv312\Scripts\python.exe -m pip install --upgrade .
+.\.venv312\Scripts\python.exe -m genome_manager.shell
 ```
 
 Aby jawnie uruchomić poprzedni interfejs importu FASTA ze źródeł, wykonaj:
 
 ```powershell
-.\\.venv312\\Scripts\\python.exe -m genome_manager.ui
+.\.venv312\Scripts\python.exe -m genome_manager.ui
 ```
 
 ### Uruchomienie w Lubuntu
