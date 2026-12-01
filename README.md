@@ -1,12 +1,12 @@
 # Genome Manager
 
-## Wersja 0.4 · okno główne
+## Wersja 0.4.1 · okno główne
 
 Genome Manager to osobna aplikacja do budowy i obsługi biblioteki genomów WGS. Będzie wymieniać dane z Kombajnem WGS jako odrębny pakiet z manifestem, tak aby nie ingerować w moduł analizy bioinformatycznej.
 
-Wersja 0.4 zawiera responsywne, jasne okno główne, które uruchamia się zmaksymalizowane. Aktywna jest grupa **Wirusy**. Pozycje **Bakterie**, **Grzyby** i **Human Reference** są widoczne poglądowo, ale nie można ich wybrać. **Archeony**, **Protisty** i **Wektory** są pokazane jako przyszłe rozszerzenie Extended.
+Wersja 0.4.1 zawiera jasne, responsywne okno główne uruchamiane zmaksymalizowane. Aktywna jest grupa **Wirusy**. Pozycje **Bakterie**, **Grzyby** i **Human Reference** są widoczne poglądowo, ale nie można ich wybrać. **Archeony**, **Protisty** i **Wektory** są pokazane jako przyszłe rozszerzenie Extended. Przycisk **Zamknij Program** zamyka okno aplikacji.
 
-To jest obecnie makieta interfejsu. Przyciski pobierania, weryfikacji, inwentaryzacji, raportów i pozostałe działania są nieaktywne. Aplikacja nie pobiera ani nie zapisuje danych.
+Pozostałe przyciski operacji są nieaktywne. Aplikacja nie pobiera ani nie zapisuje danych.
 
 Dotychczasowy kod importu FASTA, FASTA.GZ i ZIP z wersji 0.3 pozostaje w pakiecie źródłowym jako moduł `genome_manager.ui`. Nowe okno główne go jeszcze nie uruchamia; przeniesienie wcześniejszych funkcji nastąpi po sprawdzeniu okna.
 
