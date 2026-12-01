@@ -1,4 +1,4 @@
-"""Responsive, nonfunctional main-window shell for Genome Manager 0.4."""
+"""Main-window shell for Genome Manager 0.4.1."""
 
 from __future__ import annotations
 
@@ -91,14 +91,21 @@ QLabel#navLabel[selected="true"] {
     color: #145da7;
     font-weight: 700;
 }
-QLabel#badge {
+QPushButton#closeButton {
     background: #e6f0fc;
     color: #185fa8;
     border: 1px solid #cfe0f5;
     border-radius: 12px;
-    padding: 6px 12px;
+    padding: 10px 14px;
+    min-height: 28px;
     font-size: 9pt;
     font-weight: 700;
+}
+QPushButton#closeButton:hover {
+    background: #d8e9fa;
+}
+QPushButton#closeButton:pressed {
+    background: #c9dcf1;
 }
 QComboBox {
     background: #ffffff;
@@ -198,11 +205,11 @@ def _navigation_row(text: str, selected: bool = False) -> QFrame:
 
 
 class MainWindow(QMainWindow):
-    """Visual shell. Actions are deliberately not connected to application tasks."""
+    """Visual shell; operational tasks remain inactive. The close button works."""
 
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("Genome Manager 0.4")
+        self.setWindowTitle("Genome Manager 0.4.1")
         self.setMinimumSize(1180, 760)
         self.setStyleSheet(STYLE)
 
@@ -240,7 +247,11 @@ class MainWindow(QMainWindow):
         brand.addWidget(_label("Genome Manager", "appTitle"))
         brand.addWidget(_label("Biblioteka genomów WGS • moduł danych", "appSubtitle"))
         layout.addLayout(brand, 1)
-        layout.addWidget(_label("MAKIETA • FUNKCJE NIEAKTYWNE", "badge"))
+        close_button = QPushButton("Zamknij Program")
+        close_button.setObjectName("closeButton")
+        close_button.setToolTip("Zamknij Genome Manager")
+        close_button.clicked.connect(self.close)
+        layout.addWidget(close_button)
         return header
 
     def _build_metrics(self) -> QHBoxLayout:
