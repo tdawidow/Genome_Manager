@@ -1,9 +1,9 @@
 name: Build portable Windows app
 
 on:
-  push:
+  pull_request:
     branches:
-      - win11-portable-v0.3
+      - etap-5
   workflow_dispatch:
 
 permissions:
