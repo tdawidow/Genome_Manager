@@ -9,7 +9,7 @@ Ta paczka zawiera aplikację Genome Manager 0.3 przygotowaną dla 64-bitowego Wi
 3. Uruchom Genome_Manager.exe.
 4. W oknie aplikacji wskaż istniejący folder kolekcji albo pusty folder przeznaczony na nową kolekcję.
 
-Przykład: jeśli rozpakujesz paczkę do I:\\Genome_Manager_Test, aplikacja będzie w I:\\Genome_Manager_Test\\Genome_Manager_Portable\\Genome_Manager.exe. Kolekcję wybierz osobno, np. I:\\Genome_Manager_Test\\Kolekcja_01.
+Przykład: jeśli rozpakujesz paczkę do I:/Genome_Manager_Test, aplikacja będzie w I:/Genome_Manager_Test/Genome_Manager_Portable/Genome_Manager.exe. Kolekcję wybierz osobno, np. I:/Genome_Manager_Test/Kolekcja_01.
 
 Folder _internal zawiera biblioteki potrzebne programowi i musi pozostać obok pliku EXE. Można przenieść cały folder Genome_Manager_Portable w inne miejsce.
 
