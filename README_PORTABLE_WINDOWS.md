@@ -1,6 +1,6 @@
-# Genome Manager 0.4 — Windows 11 x64 portable
+# Genome Manager 0.4.1 — Windows 11 x64 portable
 
-Paczka zawiera Genome Manager 0.4 przygotowany dla 64-bitowego Windows 11. Nie wymaga osobnej instalacji Pythona.
+Paczka zawiera Genome Manager 0.4.1 przygotowany dla 64-bitowego Windows 11. Nie wymaga osobnej instalacji Pythona.
 
 ## Uruchamianie
 
@@ -18,8 +18,8 @@ Folder `_internal` zawiera biblioteki potrzebne programowi i musi pozostać obok
 
 ## Zakres tej wersji
 
-Program otwiera zmaksymalizowane, responsywne okno główne. Aktywna jest grupa **Wirusy**. **Bakterie**, **Grzyby** i **Human Reference** są pozycjami poglądowymi. **Archeony**, **Protisty** i **Wektory** należą do przyszłego rozszerzenia Extended.
+Program otwiera zmaksymalizowane, responsywne okno główne. Aktywna jest grupa **Wirusy**. **Bakterie**, **Grzyby** i **Human Reference** są pozycjami poglądowymi. **Archeony**, **Protisty** i **Wektory** należą do przyszłego rozszerzenia Extended. Przycisk **Zamknij Program** zamyka aplikację.
 
-Przyciski i pola operacji są na razie makietą i pozostają nieaktywne. Ta wersja nie pobiera ani nie zapisuje danych i nie wymaga wskazywania katalogu kolekcji.
+Pozostałe przyciski i pola operacji pozostają nieaktywne. Ta wersja nie pobiera ani nie zapisuje danych i nie wymaga wskazywania katalogu kolekcji.
 
 Import FASTA z wersji 0.3 pozostaje w kodzie źródłowym jako oddzielny, niepodłączony moduł. Będzie przenoszony po zatwierdzeniu wyglądu okna głównego.
