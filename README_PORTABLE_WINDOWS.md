@@ -1,22 +1,25 @@
-# Genome Manager 0.3 — Windows 11 portable x64
+# Genome Manager 0.4 — Windows 11 x64 portable
 
-Ta paczka zawiera aplikację Genome Manager 0.3 przygotowaną dla 64-bitowego Windows 11. Nie wymaga osobnej instalacji Pythona.
+Paczka zawiera Genome Manager 0.4 przygotowany dla 64-bitowego Windows 11. Nie wymaga osobnej instalacji Pythona.
 
 ## Uruchamianie
 
-1. Rozpakuj archiwum do wybranego katalogu. Archiwum tworzy folder Genome_Manager_Portable.
-2. Pozostaw plik Genome_Manager.exe razem z folderem _internal.
-3. Uruchom Genome_Manager.exe.
-4. W oknie aplikacji wskaż istniejący folder kolekcji albo pusty folder przeznaczony na nową kolekcję.
+1. Rozpakuj całe archiwum do wybranego katalogu, np. `I:\\Genome_Manager_Test`.
+2. Otwórz folder `Genome_Manager_Portable`.
+3. Uruchom `Genome_Manager.exe`.
 
-Przykład: jeśli rozpakujesz paczkę do I:/Genome_Manager_Test, aplikacja będzie w I:/Genome_Manager_Test/Genome_Manager_Portable/Genome_Manager.exe. Kolekcję wybierz osobno, np. I:/Genome_Manager_Test/Kolekcja_01.
+Przykładowa pełna ścieżka:
 
-Folder _internal zawiera biblioteki potrzebne programowi i musi pozostać obok pliku EXE. Można przenieść cały folder Genome_Manager_Portable w inne miejsce.
+```text
+I:\\Genome_Manager_Test\\Genome_Manager_Portable\\Genome_Manager.exe
+```
 
-## Dane kolekcji
+Folder `_internal` zawiera biblioteki potrzebne programowi i musi pozostać obok pliku EXE. Można przenosić cały folder `Genome_Manager_Portable` do innego katalogu.
 
-Program zapisuje dane w wybranym folderze kolekcji, w tym w bazie catalog.sqlite oraz podfolderze genomes. Oryginalne pliki wskazane do importu nie są modyfikowane. Nie wybieraj folderu Genome_Manager_Portable jako nowej kolekcji.
+## Zakres tej wersji
 
-## Wersja
+Program otwiera zmaksymalizowane, responsywne okno główne. Aktywna jest grupa **Wirusy**. **Bakterie**, **Grzyby** i **Human Reference** są pozycjami poglądowymi. **Archeony**, **Protisty** i **Wektory** należą do przyszłego rozszerzenia Extended.
 
-Genome Manager 0.3.0, Python 3.12 x64, Windows x64. Archiwum zawiera aplikację i wymagane biblioteki Qt oraz Pythona.
+Przyciski i pola operacji są na razie makietą i pozostają nieaktywne. Ta wersja nie pobiera ani nie zapisuje danych i nie wymaga wskazywania katalogu kolekcji.
+
+Import FASTA z wersji 0.3 pozostaje w kodzie źródłowym jako oddzielny, niepodłączony moduł. Będzie przenoszony po zatwierdzeniu wyglądu okna głównego.
