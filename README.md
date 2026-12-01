@@ -1,35 +1,38 @@
-# Genome_Manager
+# Genome Manager
 
-## Wersja 0.3 · etap 5
+## Wersja 0.4 · okno główne
 
-Polska aplikacja okienkowa dla Windows i Linux do prowadzenia lokalnej kolekcji genomów. Wersja 0.3 dodaje import plików FASTA, FASTA.GZ i archiwów ZIP z plikami FASTA. Waliduje sekwencje, sprawdza sumy SHA-256 i zapisuje oryginalne pliki w magazynie pod ścieżką wyliczoną z ich zawartości. Powtórny import identycznego pliku jest rozpoznawany.
+Genome Manager to osobna aplikacja do budowy i obsługi biblioteki genomów WGS. Będzie wymieniać dane z Kombajnem WGS jako odrębny pakiet z manifestem, tak aby nie ingerować w moduł analizy bioinformatycznej.
 
-Import ZIP nie rozpakowuje elementów według ścieżek z archiwum. Nazwy bezpiecznych elementów są zachowane jako informacja o źródle. Błędne pliki lub elementy są zgłaszane, a poprawne elementy z tego samego archiwum mogą zostać zaimportowane. Limity zabezpieczające wynoszą 20 GiB na plik FASTA, 100 GiB na archiwum i 100 GiB po rozpakowaniu FASTA.GZ. Pojedynczy FASTA może zawierać najwyżej 2 miliony rekordów. Aplikacja odrzuca m.in. nieprawidłowe ścieżki ZIP, powtórzone identyfikatory sekwencji, niepoprawne znaki i błędny CRC GZIP.
+Wersja 0.4 zawiera responsywne, jasne okno główne, które uruchamia się zmaksymalizowane. Aktywna jest grupa **Wirusy**. Pozycje **Bakterie**, **Grzyby** i **Human Reference** są widoczne poglądowo, ale nie można ich wybrać. **Archeony**, **Protisty** i **Wektory** są pokazane jako przyszłe rozszerzenie Extended.
 
-Zapis używa pliku tymczasowego oraz trwałego zamiaru publikacji. Po awarii aplikacja przy następnym otwarciu kolekcji dokańcza przerwany zapis albo wskazuje, że potrzebna jest naprawa. Aktualizacja schematu kolekcji z wersji 0.2 do 0.3 zachowuje wcześniejsze snapshoty i zadania.
+To jest obecnie makieta interfejsu. Przyciski pobierania, weryfikacji, inwentaryzacji, raportów i pozostałe działania są nieaktywne. Aplikacja nie pobiera ani nie zapisuje danych.
 
-Przyciski **Wczytaj syntetyczny snapshot** i **Uruchom zadanie testowe** pozostają narzędziami demonstracyjnymi z wcześniejszego etapu. Snapshot używa fikcyjnych danych i nie łączy się z NCBI ani innymi źródłami.
+Dotychczasowy kod importu FASTA, FASTA.GZ i ZIP z wersji 0.3 pozostaje w pakiecie źródłowym jako moduł `genome_manager.ui`. Nowe okno główne go jeszcze nie uruchamia; przeniesienie wcześniejszych funkcji nastąpi po sprawdzeniu okna.
 
 ### Uruchomienie w Windows 11
 
-Użyj 64-bitowego Pythona 3.12. Dostępne instalacje sprawdzisz przez `py -0p`. Jeśli brakuje wersji 3.12, zainstaluj ją poleceniem `winget install -e --id Python.Python.3.12` i otwórz nowy PowerShell. Rozpakuj projekt, przejdź do katalogu zawierającego `pyproject.toml` i wykonaj:
+Użyj 64-bitowego Pythona 3.12. W katalogu projektu zawierającym `pyproject.toml` wykonaj:
 
 ```powershell
 py -3.12 -m venv .venv312
-.\.venv312\Scripts\python.exe -m pip install --upgrade .
-.\.venv312\Scripts\python.exe -m genome_manager.ui
+.\\.venv312\\Scripts\\python.exe -m pip install --upgrade .
+.\\.venv312\\Scripts\\python.exe -m genome_manager.shell
 ```
 
-Na Lubuntu utwórz środowisko poleceniem `python3 -m venv .venv`, następnie użyj `.venv/bin/python -m pip install --upgrade .` i `.venv/bin/python -m genome_manager.ui`. Wymagany jest Python od 3.10 do 3.13.
-
-Po uruchomieniu wybierz folder kolekcji, np. `I:\Genome_Manager_Test\Kolekcja_01`. Wybierz **Importuj FASTA / ZIP** i wskaż pliki. Program zapisze poprawne pliki w podfolderach `genomes`, a ich sumy i metadane importu w `catalog.sqlite`. Oryginalne pliki wybrane do importu nie są modyfikowane.
-
-### Testy deweloperskie
-
-W repozytorium, po zainstalowaniu zależności, uruchom:
+Aby jawnie uruchomić poprzedni interfejs importu FASTA ze źródeł, wykonaj:
 
 ```powershell
-.\.venv312\Scripts\python.exe -m unittest discover -s tests -v
+.\\.venv312\\Scripts\\python.exe -m genome_manager.ui
 ```
 
-Testy używają fikcyjnych danych i lokalnych plików tymczasowych. Obejmują migrację schematu, snapshoty, walidację FASTA/GZIP/ZIP, wykrywanie powtórnego importu oraz odzyskiwanie zapisu przerwanego przed i po przeniesieniu pliku do magazynu.
+### Uruchomienie w Lubuntu
+
+Utwórz środowisko poleceniem `python3 -m venv .venv`, następnie wykonaj:
+
+```bash
+.venv/bin/python -m pip install --upgrade .
+.venv/bin/python -m genome_manager.shell
+```
+
+Wymagany jest Python od 3.10 do 3.13.
