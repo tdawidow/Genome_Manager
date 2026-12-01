@@ -1,4 +1,4 @@
-from genome_manager.ui import main
+from genome_manager.shell import main
 
 
 if __name__ == "__main__":
