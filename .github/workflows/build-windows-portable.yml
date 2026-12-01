@@ -47,15 +47,15 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $exe = 'dist\Genome_Manager\Genome_Manager.exe'
+          $exe = 'dist/Genome_Manager/Genome_Manager.exe'
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
             throw "Nie znaleziono pliku wykonywalnego: $exe"
           }
-          New-Item -ItemType Directory -Force -Path 'package\Genome_Manager_Portable' | Out-Null
-          Copy-Item -Path 'dist\Genome_Manager\*' -Destination 'package\Genome_Manager_Portable' -Recurse -Force
-          Copy-Item -LiteralPath 'README_PORTABLE_WINDOWS.md' -Destination 'package\Genome_Manager_Portable\README.txt' -Force
+          New-Item -ItemType Directory -Force -Path 'package/Genome_Manager_Portable' | Out-Null
+          Copy-Item -Path 'dist/Genome_Manager/*' -Destination 'package/Genome_Manager_Portable' -Recurse -Force
+          Copy-Item -LiteralPath 'README_PORTABLE_WINDOWS.md' -Destination 'package/Genome_Manager_Portable/README.txt' -Force
           $archive = 'Genome_Manager_Windows11_x64_v0.3.0.zip'
-          Compress-Archive -Path 'package\Genome_Manager_Portable' -DestinationPath $archive -CompressionLevel Optimal -Force
+          Compress-Archive -Path 'package/Genome_Manager_Portable' -DestinationPath $archive -CompressionLevel Optimal -Force
           $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $archive" | Set-Content -LiteralPath "$archive.sha256" -Encoding ascii
           if (-not (Test-Path -LiteralPath $archive -PathType Leaf)) {
